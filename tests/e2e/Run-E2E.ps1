@@ -739,6 +739,14 @@ Invoke-Step 'Organizer: scan and apply again' -Needs Media, Python {
 
 # --- Jellyfin set-up --------------------------------------------------------
 Invoke-Step '01-install -GrantMediaAccess' -Needs Service -WindowsOnly {
+    # Which disk formats get the access check. Needs no ReFS disk: it asks the kit's own function.
+    . (Join-Path (Join-Path (Join-Path $KitRoot 'scripts') 'lib') 'Common.ps1')
+    foreach ($pair in @(@('NTFS', 'Yes'), @('ReFS', 'Yes'), @('refs', 'Yes'), @('FAT', 'No'), @('FAT32', 'No'), @('exFAT', 'No'), @('UDF', 'Unknown'), @('', 'Unknown'))) {
+        Assert-Equal "file permissions on a '$($pair[0])' disk" $pair[1] (Get-FileSystemPermissionSupport -FileSystem $pair[0])
+    }
+    $installText = [System.IO.File]::ReadAllText((Join-Path (Join-Path $KitRoot 'scripts') '01-install.ps1'))
+    Assert-Match '01-install asks that function' 'Get-FileSystemPermissionSupport' $installText
+    Assert-NoMatch '01-install does not treat every disk but NTFS as without permissions' "-ne 'NTFS'" $installText
     Assert-Exit (Invoke-Kit '01-install.ps1' @('-GrantMediaAccess'))
     $run = Invoke-Kit '01-install.ps1' -Title '01-install.ps1 check access'
     Assert-NoMatch 'the service can read all media folders' '\[WARN\][^\r\n]*(may not be able to read|Cannot read the permissions)[^\r\n]*' $run.Output

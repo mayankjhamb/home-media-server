@@ -105,6 +105,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\01-install.ps1 -Version 12.4 
 - The silent install should create a service. GitHub's test confirms this on Windows Server. On a home Windows 11 PC it is not checked yet, so look for the Jellyfin service in `services.msc`. If you see "installed, but NOT as a Windows service", follow option A printed there.
 - If it prints that Jellyfin keeps its data elsewhere, do option A printed there: change `dataDir`, `cacheDir`, `transcodeDir` to match.
 - If it says the service may not be able to read a media folder, run it again with `-GrantMediaAccess`.
+  - This check runs on NTFS and ReFS disks (ReFS is the format of a Windows 11 Dev Drive). FAT32 and exFAT disks have no file permissions, so the script skips them. For any other disk format it prints a warning and changes nothing.
 - Without `winget`, download the Windows installer and pass `-InstallerPath "C:\...\jellyfin_12.4_windows-x64.exe"`.
 
 Undo:
