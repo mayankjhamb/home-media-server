@@ -1,2 +1,2 @@
 guessit>=3.8,<5
-pytest>=8
+pytest>=9.2.0
