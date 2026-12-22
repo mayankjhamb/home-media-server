@@ -38,11 +38,12 @@ The Windows end-to-end test runs only on GitHub, on every pull request. Read its
 
 ## How work flows
 
-1. The planner writes issues with acceptance criteria. See `.claude/agents/planner.md`.
-2. The owner puts the label `agent:ready` on an issue.
-3. The developer agent opens one pull request for it. See `.claude/agents/developer.md`.
-4. The reviewer agent reads the diff. See `.claude/agents/reviewer.md`.
-5. The QA agent checks the test results and the acceptance criteria. See `.claude/agents/qa.md`.
-6. The owner approves and merges.
+The agents run in the owner's own Claude Code, only when the owner types a command.
 
-Full description: `docs/agent-factory.md`.
+1. `/plan <goal>`: the planner writes issues with acceptance criteria. See `.claude/agents/planner.md`.
+2. `/work <issue>`: a developer agent opens one pull request for it. See `.claude/agents/developer.md`.
+3. `/review <pull request>`: the reviewer agent reads the diff (`.claude/agents/reviewer.md`) and the QA
+   agent checks the test results and the acceptance criteria (`.claude/agents/qa.md`).
+4. The owner merges.
+
+`/factory` shows the state of all of it. Full description: `docs/agent-factory.md`.

@@ -2,7 +2,9 @@
 name: Windows end-to-end
 
 on:
+  # Only main: a branch with a pull request would else run everything twice.
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
