@@ -354,6 +354,9 @@ Invoke-Step 'About this machine' {
         $drive = New-Object System.IO.DriveInfo($WorkRoot.Substring(0, 1))
         Write-Info "Work folder $WorkRoot on $($drive.DriveFormat), $([math]::Round($drive.AvailableFreeSpace / 1GB)) GB free"
         Assert-Equal 'the work folder is on NTFS, like the real media disk' 'NTFS' $drive.DriveFormat
+        # Raw facts for issue 7 (drive type 'Unknown'). This can never fail the step.
+        try { foreach ($line in @(Get-DiskFactText -DriveLetter $WorkRoot.Substring(0, 1))) { Write-Info $line } }
+        catch { Write-Info "disk facts: failed: $($_.Exception.Message)" }
         $winget = Get-Command winget -ErrorAction SilentlyContinue
         if ($winget) { Write-Info "winget: $($winget.Source)" } else { Write-Info 'winget: not found' }
         $magick = Get-Command magick -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
