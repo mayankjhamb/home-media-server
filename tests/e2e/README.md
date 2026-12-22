@@ -61,6 +61,6 @@ Add `-RebootTest` to restart the machine at the end. Do not log in for 15 minute
 - `fixtures\sample.heic`: a small made-up HEIC picture.
 - The organizer's own tests are not part of this folder. Run them from the kit folder, on Windows or Linux:
   ```powershell
-  python -m pip install -r organizer\requirements.txt
-  python -m pytest organizer\tests
+  python -m pip install -r organizer/requirements.txt
+  python -m pytest organizer/tests
   ```
