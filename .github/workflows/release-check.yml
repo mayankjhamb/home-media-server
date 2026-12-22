@@ -1,0 +1,40 @@
+# Builds a test zip on Linux for every pull request and push to main, so a broken release script
+# or a broken link in the packaged docs is found before a tag is pushed. Nothing is published.
+name: Release zip check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: release zip builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build a test zip
+        run: tools/build-release.sh 0.0.0 dist
+      - name: Check the zip
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -c home-media-server-0.0.0.zip.sha256
+          unzip -q home-media-server-0.0.0.zip
+          test -f home-media-server/scripts/00-preflight.ps1
+          test -f home-media-server/config/settings.example.json
+          test -f home-media-server/LICENSE
+          for bad in config/settings.json config/settings.test.json organizer/tests scripts/.state .github .claude; do
+            if [ -e "home-media-server/$bad" ]; then echo "::error::$bad must not be in the zip"; exit 1; fi
+          done
+          echo "Files in the zip: $(unzip -Z1 home-media-server-0.0.0.zip | grep -vc '/$')"
