@@ -24,8 +24,14 @@ Do not set up port forwarding. The server is for home only.
 ### Driver and kit
 
 1. Install the latest NVIDIA driver (minimum 522.25). The graphics card needs it to convert video.
-2. Copy the kit to the SSD, say `C:\home-media-server`. Do not keep it on the media disk, because the organizer scans that disk.
-3. Do not move the folder later. The scheduled tasks remember its path.
+2. Download `home-media-server-<version>.zip` from the [Releases page](https://github.com/mayankjhamb/home-media-server/releases).
+   Until the first release exists, "Code > Download ZIP" on the GitHub page works too.
+3. Unzip it to the SSD, to `C:\home-media-server`, so that `C:\home-media-server\scripts` exists. Do not keep it on the media disk, because the organizer scans that disk.
+4. Windows marks downloaded files as blocked. Unblock them in an Administrator PowerShell:
+   ```powershell
+   Get-ChildItem C:\home-media-server -Recurse | Unblock-File
+   ```
+5. Do not move the folder later. The scheduled tasks remember its path.
 
 ### Copy your photos first
 

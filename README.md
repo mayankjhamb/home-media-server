@@ -69,6 +69,13 @@ Open PowerShell with "Run as administrator" and `cd` to the kit folder.
 Scripts need `-ExecutionPolicy Bypass` because Windows blocks downloaded scripts by default.
 For each script, first run the same command with `-WhatIf` added.
 
+0. Get the kit. Download `home-media-server-<version>.zip` from the [Releases page](https://github.com/mayankjhamb/home-media-server/releases).
+   Unzip it to `C:\home-media-server` on the SSD, so that `C:\home-media-server\scripts` exists.
+   Windows marks downloaded files as blocked. Unblock them in an Administrator PowerShell:
+   ```powershell
+   Get-ChildItem C:\home-media-server -Recurse | Unblock-File
+   ```
+   Until the first release exists, "Code > Download ZIP" on the GitHub page works too.
 1. Make your settings file and edit the paths.
    ```powershell
    Copy-Item .\config\settings.example.json .\config\settings.json
