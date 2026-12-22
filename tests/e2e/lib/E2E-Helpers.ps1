@@ -44,6 +44,49 @@ function Format-Value {
     return "$Value"
 }
 
+# --- Raw disk facts for step 1 (issue 7: drive type 'Unknown' under Windows PowerShell 5.1). ---
+# Returns text lines. It never throws: an error becomes a line.
+function Get-DiskFactText {
+    param([Parameter(Mandatory = $true)][string]$DriveLetter)
+    $lines = New-Object System.Collections.Generic.List[string]
+    $number = $null
+    try {
+        $partition = @(Get-Partition -DriveLetter $DriveLetter -ErrorAction Stop)
+        $number = $partition[0].DiskNumber
+        $numberType = '<null>'
+        if ($null -ne $number) { $numberType = $number.GetType().FullName }
+        $lines.Add("disk facts: drive ${DriveLetter}: is on disk number $(Format-Value $number) ($numberType), partitions found: $($partition.Count)")
+    }
+    catch {
+        $lines.Add("disk facts: Get-Partition for drive ${DriveLetter}: failed: $($_.Exception.Message)")
+    }
+    try {
+        $disks = @(Get-PhysicalDisk -ErrorAction Stop)
+        $same = @($disks | Where-Object { "$($_.DeviceId)" -eq "$number" })
+        $lines.Add("disk facts: Get-PhysicalDisk gave $($disks.Count) disk(s), $($same.Count) with DeviceId '$number'")
+        foreach ($disk in $disks) {
+            $media = $disk.MediaType
+            $mediaType = '<null>'
+            if ($null -ne $media) { $mediaType = $media.GetType().FullName }
+            # The value before the type data of the Storage module turns it into text.
+            $raw = '<not read>'
+            try {
+                $property = $disk.CimInstanceProperties['MediaType']
+                if ($property) {
+                    $raw = Format-Value $property.Value
+                    if ($null -ne $property.Value) { $raw = "$raw ($($property.Value.GetType().FullName))" }
+                }
+            }
+            catch { $raw = "failed: $($_.Exception.Message)" }
+            $lines.Add("disk facts: DeviceId '$($disk.DeviceId)', MediaType '$(Format-Value $media)' ($mediaType), raw MediaType $raw, BusType '$($disk.BusType)', FriendlyName '$($disk.FriendlyName)'")
+        }
+    }
+    catch {
+        $lines.Add("disk facts: Get-PhysicalDisk failed: $($_.Exception.Message)")
+    }
+    return $lines.ToArray()
+}
+
 # --- Assertions. They never throw: the rest of the step still runs. ---
 function Assert-That {
     param([string]$Name, [bool]$Ok, $Expected = 'true', $Actual = $null)
