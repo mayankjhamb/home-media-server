@@ -17,12 +17,7 @@ python -m pip install -r organizer/requirements.txt
 python -m pytest organizer/tests
 ```
 
-On Windows the organizer tests need a helper plugin:
-
-```powershell
-$env:PYTHONPATH = 'tests'
-python -m pytest -p windows_file_times organizer\tests
-```
+The same command works on Windows, Linux and macOS. It needs no plugin and no `PYTHONPATH`.
 
 Check all PowerShell files for syntax errors without running them:
 

@@ -1,6 +1,7 @@
 """The promises that matter most: nothing lost, nothing overwritten, undo works."""
 import json
 import os
+import time
 
 import pytest
 
@@ -251,3 +252,18 @@ def test_disk_unplugged_before_the_folder_is_made(tmp_path, monkeypatch):
     monkeypatch.setattr(journal.Path, "exists", lambda self: False)
     with pytest.raises(OSError):
         journal.make_folders(tmp_path / "Movies" / "Heat (1995)", None)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="only Windows has a creation time that os.utime() cannot set")
+def test_windows_test_files_get_an_old_creation_time(disk):
+    """conftest.py makes os.utime() set the creation time too, with no pytest plugin."""
+    def created(path):
+        st = path.stat()
+        return getattr(st, "st_birthtime", st.st_ctime)
+
+    old = disk.add("Heat.1995.mkv")
+    assert time.time() - created(old) > 9000
+    os.utime(old, (1e9, 1e9))
+    assert abs(created(old) - 1e9) < 2
+    os.utime(old)
+    assert abs(time.time() - created(old)) < 60
