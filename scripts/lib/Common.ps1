@@ -154,6 +154,20 @@ function Get-KitSettings {
     return $settings
 }
 
+# --- File systems. ---
+# Tells if a disk format keeps permissions (who may read a file) for files and folders.
+# 'Yes': NTFS and ReFS (ReFS is used by a Windows 11 Dev Drive).
+# 'No': the FAT family; every account can read everything there.
+# 'Unknown': any other name, or no name. The caller must not treat that as "all is fine".
+function Get-FileSystemPermissionSupport {
+    param([string]$FileSystem)
+    $name = "$FileSystem".Trim()
+    if ($name -eq '') { return 'Unknown' }
+    if (@('NTFS', 'ReFS') -contains $name) { return 'Yes' }
+    if (@('FAT', 'FAT12', 'FAT16', 'FAT32', 'exFAT') -contains $name) { return 'No' }
+    return 'Unknown'
+}
+
 # --- Drives. ---
 # Tells which drive a path is on, its free space, and if it is an SSD or HDD.
 # The path does not need to exist yet. Values that cannot be read stay empty.

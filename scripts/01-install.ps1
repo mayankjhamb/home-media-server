@@ -391,9 +391,17 @@ function Test-MediaAccess {
             continue
         }
         # FAT and exFAT disks have no permissions, so everything can be read.
+        # NTFS and ReFS (Dev Drive) have them, so they get the check and the grant below.
         $drive = Get-DriveInfoForPath -Path $folder
-        if ($drive.FileSystem -and $drive.FileSystem -ne 'NTFS') {
+        $support = Get-FileSystemPermissionSupport -FileSystem $drive.FileSystem
+        if ($support -eq 'No') {
             Write-Ok "$folder ($($drive.FileSystem) has no file permissions)"
+            continue
+        }
+        # A format this script does not know: say so, and change nothing.
+        # If the format cannot be read at all, the check below still runs, as before.
+        if ($support -eq 'Unknown' -and $drive.FileSystem) {
+            Write-Warn "$folder is on a $($drive.FileSystem) disk. This script does not know if $($drive.FileSystem) has file permissions, so access was not checked or changed. Check that the Jellyfin service can read the folder."
             continue
         }
         try { $readable = Test-FolderAccess -Path $folder -Sid $account.Sid -Rights ReadAndExecute }
