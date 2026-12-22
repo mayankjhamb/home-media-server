@@ -316,9 +316,9 @@ It only reads. Expect `0 FAIL`. Next: [set up your devices](02-client-setup.md).
 
 What GitHub tests on real Windows, on every push to `main` and every pull request:
 
-- The whole kit runs on GitHub's Windows Server 2025 machine, once with Windows PowerShell 5.1 and once with PowerShell 7.
-- Each run has 40 steps. None fails: 37 pass, 2 report the missing graphics card as expected (`00-preflight` and `06-healthcheck`), and 1 is skipped (the install from an installer file, because `winget` has already installed Jellyfin).
-- Jellyfin is installed with `winget` as a Windows service, and the DLNA plugin is active.
+- The whole kit runs on GitHub's Windows Server 2025 machine three times: with Windows PowerShell 5.1, with PowerShell 7, and with Windows PowerShell 5.1 and the installer file.
+- Each run has 40 steps. None fails: 37 pass, 2 report the missing graphics card as expected (`00-preflight` and `06-healthcheck`), and 1 is skipped (one of the two ways to install: the installer file in the first two runs, `winget` in the third).
+- Jellyfin is installed with `winget`, or in the third run from the downloaded installer file, as a Windows service, and the DLNA plugin is active.
 - The organizer's tests pass on Windows and on Linux.
 
 What is **not** tested:
@@ -327,7 +327,6 @@ What is **not** tested:
 - The graphics card: NVENC and tone mapping. The GitHub machine has no graphics card.
 - Real TVs and phones.
 - Restart without login.
-- Install from an installer file, without `winget`.
 - A real, messy disk.
 
 More about the test: [tests/e2e/README.md](../tests/e2e/README.md).

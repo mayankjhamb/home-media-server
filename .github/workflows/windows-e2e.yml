@@ -56,7 +56,7 @@ jobs:
         run: .\tests\e2e\Test-Scripts.ps1 -Analyze
 
   e2e:
-    name: whole kit (${{ matrix.shell }})
+    name: whole kit (${{ matrix.shell }}${{ matrix.suffix }})
     # In December 2026 "windows-latest" is Windows Server 2025 (build 26100) with Visual Studio 2026.
     # It is a server, not Windows 11, and has no NVIDIA card. winget is not in its published software
     # list, so it may or may not be there: the test uses it when it is, else the Jellyfin installer file.
@@ -71,6 +71,11 @@ jobs:
             edition: Desktop
           - shell: pwsh
             edition: Core
+          # Skips winget, so the install from the downloaded installer file is tested too.
+          - shell: powershell
+            edition: Desktop
+            suffix: -installer-file
+            extra: -ForceInstallerFile
     defaults:
       run:
         shell: ${{ matrix.shell }}
@@ -83,13 +88,13 @@ jobs:
           python-version: '3.13'
       # C:\hms and not the runner's temp folder: that one is on D:, which may be ReFS. A home PC has NTFS.
       - name: Run the kit
-        run: .\tests\e2e\Run-E2E.ps1 -WorkRoot C:\hms -LogDir "$env:GITHUB_WORKSPACE\e2e-logs" -ExpectedEdition ${{ matrix.edition }}
+        run: .\tests\e2e\Run-E2E.ps1 -WorkRoot C:\hms -LogDir "$env:GITHUB_WORKSPACE\e2e-logs" -ExpectedEdition ${{ matrix.edition }} ${{ matrix.extra }}
       # The driver copies the Jellyfin log, the organizer reports and journals and scripts\.state into
       # this folder. (One upload cannot take files from two drives.)
       - name: Upload logs and reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-${{ matrix.shell }}
+          name: e2e-${{ matrix.shell }}${{ matrix.suffix }}
           path: e2e-logs/
           if-no-files-found: error
