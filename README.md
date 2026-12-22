@@ -64,18 +64,21 @@ If something fails, keep the full output.
 ## Quick start
 
 Read the [install guide](docs/01-install-guide.md) once before you run these.
-Keep the kit on the SSD (say `C:\home-media-server`), not on the media disk.
+Keep the kit on the SSD, in `C:\home-media-server`, not on the media disk. The commands below use this path.
 Open PowerShell with "Run as administrator" and `cd` to the kit folder.
 Scripts need `-ExecutionPolicy Bypass` because Windows blocks downloaded scripts by default.
 For each script, first run the same command with `-WhatIf` added.
 
 0. Get the kit. Download `home-media-server-<version>.zip` from the [Releases page](https://github.com/mayankjhamb/home-media-server/releases).
-   Unzip it to `C:\home-media-server` on the SSD, so that `C:\home-media-server\scripts` exists.
+   Until the first release exists, "Code > Download ZIP" on the GitHub page works too.
+   Unzip it into `C:\`: right-click the zip, "Extract All", and type `C:\` as the place.
+   The release zip has its own folder `home-media-server`, so you get `C:\home-media-server`.
+   The folder from "Download ZIP" is named `home-media-server-main`: rename it to `home-media-server`.
+   Check: the file `C:\home-media-server\scripts\00-preflight.ps1` must exist. If you see `C:\home-media-server\home-media-server`, move the inner folder up.
    Windows marks downloaded files as blocked. Unblock them in an Administrator PowerShell:
    ```powershell
    Get-ChildItem C:\home-media-server -Recurse | Unblock-File
    ```
-   Until the first release exists, "Code > Download ZIP" on the GitHub page works too.
 1. Make your settings file and edit the paths.
    ```powershell
    Copy-Item .\config\settings.example.json .\config\settings.json

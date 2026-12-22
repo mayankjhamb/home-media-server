@@ -25,8 +25,13 @@ Do not set up port forwarding. The server is for home only.
 
 1. Install the latest NVIDIA driver (minimum 522.25). The graphics card needs it to convert video.
 2. Download `home-media-server-<version>.zip` from the [Releases page](https://github.com/mayankjhamb/home-media-server/releases).
-   Until the first release exists, "Code > Download ZIP" on the GitHub page works too.
-3. Unzip it to the SSD, to `C:\home-media-server`, so that `C:\home-media-server\scripts` exists. Do not keep it on the media disk, because the organizer scans that disk.
+3. Unzip it into `C:\` on the SSD: right-click the zip, "Extract All", and type `C:\` as the place.
+   The zip has its own folder `home-media-server`, so you get `C:\home-media-server`.
+   Do not keep the kit on the media disk, because the organizer scans that disk.
+   - Until the first release exists, "Code > Download ZIP" on the GitHub page works too. Unzip it into `C:\` in the same way.
+     Its folder is named `home-media-server-main`: rename it to `home-media-server`.
+   - Check: the file `C:\home-media-server\scripts\00-preflight.ps1` must exist.
+     If you see `C:\home-media-server\home-media-server`, move the inner folder up.
 4. Windows marks downloaded files as blocked. Unblock them in an Administrator PowerShell:
    ```powershell
    Get-ChildItem C:\home-media-server -Recurse | Unblock-File
