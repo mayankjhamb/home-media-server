@@ -9,13 +9,29 @@ It works only inside your home network. Nothing is opened to the internet.
 
 ## Tested and not tested
 
-**Nothing in this kit has been run on real Windows yet.**
+**The kit is tested on real Windows by GitHub, but not yet on a home Windows 11 PC.**
 
-- Scripts: syntax checked on PowerShell 7 and logic tested with fake (stub) Windows commands.
-- The scripts which talk to Jellyfin: tested against a real Jellyfin 12.4.0 server on Linux.
-- Organizer: 129 tests pass on Linux.
+Tested on every push to `main` and every pull request, by the "Windows end-to-end" workflow:
+
+- The whole kit runs on GitHub's Windows Server 2025 machine: install, tuning, organizer, Jellyfin set-up, HEIC photos, warm cache, backup and healthcheck.
+- It runs twice, once with Windows PowerShell 5.1 and once with PowerShell 7.
+- Each run has 40 steps. None fails: 37 pass, 2 report the missing graphics card as expected (`00-preflight` and `06-healthcheck`), and 1 is skipped (the install from an installer file, because `winget` has already installed Jellyfin).
+- Jellyfin is installed with `winget` and runs as a Windows service. The DLNA plugin is active.
+- The organizer's tests pass on Windows and on Linux.
+
+Not tested:
+
+- **Windows 11 itself.** GitHub uses Windows Server. Power settings and `winget` can behave differently on a home PC.
+- **The graphics card.** The GitHub machine has none, so NVENC and tone mapping are not tested.
+- **Real TVs and phones.** Nobody plays anything on a real device.
+- **Restart without login.**
+- **Install from an installer file, without `winget`.**
+- **A real, messy disk.** The test makes its own small files. It never sees names like yours.
+
+Details: [tests/e2e/README.md](tests/e2e/README.md).
 
 So run every script with `-WhatIf` first. It shows what would change, without changing it.
+Copy your photos to a second disk before you start.
 If something fails, keep the full output.
 
 ## How it fits together

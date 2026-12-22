@@ -1,6 +1,6 @@
 # Install guide
 
-Do the steps in this order. Nothing here has been run on real Windows yet, so run each script with `-WhatIf` first and read the output.
+Do the steps in this order. GitHub tests the kit on Windows Server, but nobody has run it on a home Windows 11 PC yet, so run each script with `-WhatIf` first and read the output.
 
 All commands are for an **Administrator** PowerShell (Start, type `PowerShell`, "Run as administrator"), inside the kit folder.
 `-ExecutionPolicy Bypass` is needed because Windows blocks downloaded scripts by default.
@@ -30,7 +30,7 @@ Do not set up port forwarding. The server is for home only.
 ### Copy your photos first
 
 The disk has your only copy of the photos and home videos. Copy them to a second disk before you run anything.
-Nothing in the kit has run on real Windows yet, so do not let it be the first thing to touch your only copy.
+The kit is tested on GitHub's Windows machine with small made-up files only. It has never seen a real disk like yours, so do not let it be the first thing to touch your only copy.
 
 ### Lock the kit folder (if other people have accounts on this PC)
 
@@ -102,7 +102,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\01-install.ps1 -Version 12.4 
   - If Jellyfin is a Windows service (a program which starts with Windows, without login): sets delayed automatic start, gives the service account write access to these folders, and points a new server to `dataDir`.
   - Installs Python (for the organizer) and ImageMagick (for HEIC photos).
 - Expect: `[ OK ] Jellyfin 12.4... is running.`
-- The silent install should create a service. This is not verified. If you see "installed, but NOT as a Windows service", follow option A printed there.
+- The silent install should create a service. GitHub's test confirms this on Windows Server. On a home Windows 11 PC it is not checked yet, so look for the Jellyfin service in `services.msc`. If you see "installed, but NOT as a Windows service", follow option A printed there.
 - If it prints that Jellyfin keeps its data elsewhere, do option A printed there: change `dataDir`, `cacheDir`, `transcodeDir` to match.
 - If it says the service may not be able to read a media folder, run it again with `-GrantMediaAccess`.
 - Without `winget`, download the Windows installer and pass `-InstallerPath "C:\...\jellyfin_12.4_windows-x64.exe"`.
@@ -314,7 +314,25 @@ It only reads. Expect `0 FAIL`. Next: [set up your devices](02-client-setup.md).
 
 ## First run on the real PC: do it in this order
 
-The scripts were tested on Linux and with fake Windows commands only. Go step by step the first time.
+What GitHub tests on real Windows, on every push to `main` and every pull request:
+
+- The whole kit runs on GitHub's Windows Server 2025 machine, once with Windows PowerShell 5.1 and once with PowerShell 7.
+- Each run has 40 steps. None fails: 37 pass, 2 report the missing graphics card as expected (`00-preflight` and `06-healthcheck`), and 1 is skipped (the install from an installer file, because `winget` has already installed Jellyfin).
+- Jellyfin is installed with `winget` as a Windows service, and the DLNA plugin is active.
+- The organizer's tests pass on Windows and on Linux.
+
+What is **not** tested:
+
+- Windows 11 itself. GitHub uses Windows Server.
+- The graphics card: NVENC and tone mapping. The GitHub machine has no graphics card.
+- Real TVs and phones.
+- Restart without login.
+- Install from an installer file, without `winget`.
+- A real, messy disk.
+
+More about the test: [tests/e2e/README.md](../tests/e2e/README.md).
+
+So a green test is a good sign, but your PC is still the first of its kind. Run every script with `-WhatIf` first, and go step by step the first time.
 
 1. Copy the photos to a second disk. Check that `jellyfin.transcodeDir` is a new, empty folder on the SSD. Jellyfin deletes everything inside its transcode folder.
 2. Run `00-preflight.ps1`, then `01-install.ps1 -WhatIf`, in Windows PowerShell.
