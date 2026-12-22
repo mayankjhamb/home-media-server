@@ -24,8 +24,10 @@ jobs:
         os: [windows-latest, ubuntu-latest]
         python: ['3.11', '3.13']
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -r organizer/requirements.txt
@@ -40,7 +42,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Parser of Windows PowerShell 5.1
         shell: powershell
         run: .\tests\e2e\Test-Scripts.ps1
@@ -69,8 +73,10 @@ jobs:
       run:
         shell: ${{ matrix.shell }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
       # C:\hms and not the runner's temp folder: that one is on D:, which may be ReFS. A home PC has NTFS.
@@ -80,8 +86,8 @@ jobs:
       # this folder. (One upload cannot take files from two drives.)
       - name: Upload logs and reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-${{ matrix.shell }}
           path: e2e-logs/
-          if-no-files-found: warn
+          if-no-files-found: error

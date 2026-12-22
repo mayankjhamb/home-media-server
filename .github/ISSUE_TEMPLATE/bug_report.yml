@@ -1,0 +1,65 @@
+name: Bug report
+description: A script, the organizer or the theme does not work as the guide says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove API keys, passwords and personal folder names from everything you paste.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part
+      options:
+        - 00-preflight
+        - 01-install
+        - 02-windows-tuning
+        - 03-configure-jellyfin
+        - 04-warm-cache
+        - 05-backup
+        - 06-healthcheck
+        - 07-convert-heic
+        - Organizer
+        - Theme
+        - Docs
+        - GitHub test
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The exact command you ran, what you expected and what came.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Full output
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: shell
+    attributes:
+      label: PowerShell
+      options:
+        - Windows PowerShell 5.1
+        - PowerShell 7
+    validations:
+      required: true
+  - type: input
+    id: jellyfin
+    attributes:
+      label: Jellyfin version
+      placeholder: 12.4.0
+  - type: input
+    id: hardware
+    attributes:
+      label: Graphics card and driver

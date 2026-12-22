@@ -1,5 +1,8 @@
 # Home media server setup kit
 
+[![Windows end-to-end](https://github.com/mayankjhamb/home-media-server/actions/workflows/windows-e2e.yml/badge.svg?branch=main)](https://github.com/mayankjhamb/home-media-server/actions/workflows/windows-e2e.yml)
+[![License: MIT](https://img.shields.io/github/license/mayankjhamb/home-media-server)](LICENSE)
+
 Scripts and guides that turn a spare Windows 11 PC into a Jellyfin 12.4 media server for your home Wi-Fi.
 Jellyfin is a free server program which shows your movies, shows and photos on TVs and phones.
 It works only inside your home network. Nothing is opened to the internet.
@@ -106,3 +109,13 @@ For each script, first run the same command with `-WhatIf` added.
 4. [Troubleshooting](docs/04-troubleshooting.md)
 
 Jellyfin's photo view is basic (folders and slideshow); Immich can be added later if you want a timeline view.
+
+## Contributing and security
+
+- How to help: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Report a security problem privately: [SECURITY.md](SECURITY.md)
+- Behaviour in this project: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+
+## License
+
+[MIT](LICENSE)

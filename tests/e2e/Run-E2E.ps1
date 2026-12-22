@@ -46,6 +46,9 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+# The helper file sets $script:LogDir, which is the same variable as the -LogDir parameter here.
+# Keep the wanted folder under another name first.
+$WantedLogDir = $LogDir
 . (Join-Path (Join-Path $PSScriptRoot 'lib') 'E2E-Helpers.ps1')
 
 # ---------------------------------------------------------------------------
@@ -78,6 +81,7 @@ if ($refuse.Count -gt 0) {
 }
 
 $null = New-Item -ItemType Directory -Path $WorkRoot -Force
+$LogDir = $WantedLogDir
 if (-not $LogDir) { $LogDir = Join-Path $WorkRoot 'logs' }
 $null = New-Item -ItemType Directory -Path $LogDir -Force
 $script:LogDir = (Get-Item -LiteralPath $LogDir).FullName
