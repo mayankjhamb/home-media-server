@@ -59,9 +59,8 @@ Add `-RebootTest` to restart the machine at the end. Do not log in for 15 minute
 - `Run-E2E.ps1`: the test. `lib\E2E-Helpers.ps1`: its helper functions.
 - `Test-Scripts.ps1`: checks all scripts for syntax errors without running them.
 - `fixtures\sample.heic`: a small made-up HEIC picture.
-- `..\windows_file_times.py`: needed for the organizer's own tests on Windows. Run them from the kit folder:
+- The organizer's own tests are not part of this folder. Run them from the kit folder, on Windows or Linux:
   ```powershell
   python -m pip install -r organizer\requirements.txt
-  $env:PYTHONPATH = 'tests'
-  python -m pytest -p windows_file_times organizer\tests
+  python -m pytest organizer\tests
   ```
