@@ -1,6 +1,6 @@
 # Install guide
 
-Do the steps in this order. Nothing here has been run on real Windows yet, so run each script with `-WhatIf` first and read the output.
+Do the steps in this order. GitHub tests the kit on Windows Server, but nobody has run it on a home Windows 11 PC yet, so run each script with `-WhatIf` first and read the output.
 
 All commands are for an **Administrator** PowerShell (Start, type `PowerShell`, "Run as administrator"), inside the kit folder.
 `-ExecutionPolicy Bypass` is needed because Windows blocks downloaded scripts by default.
@@ -30,7 +30,7 @@ Do not set up port forwarding. The server is for home only.
 ### Copy your photos first
 
 The disk has your only copy of the photos and home videos. Copy them to a second disk before you run anything.
-Nothing in the kit has run on real Windows yet, so do not let it be the first thing to touch your only copy.
+The kit is tested on GitHub's Windows machine with small made-up files only. It has never seen a real disk like yours, so do not let it be the first thing to touch your only copy.
 
 ### Lock the kit folder (if other people have accounts on this PC)
 
@@ -314,7 +314,23 @@ It only reads. Expect `0 FAIL`. Next: [set up your devices](02-client-setup.md).
 
 ## First run on the real PC: do it in this order
 
-The scripts were tested on Linux and with fake Windows commands only. Go step by step the first time.
+What GitHub tests on real Windows, on every push to `main` and every pull request:
+
+- The whole kit runs on GitHub's Windows Server 2025 machine, once with Windows PowerShell 5.1 and once with PowerShell 7. All 40 steps pass.
+- Jellyfin is installed with `winget` as a Windows service, and the DLNA plugin is active.
+- The organizer's tests pass on Windows and on Linux.
+
+What is **not** tested:
+
+- Windows 11 itself. GitHub uses Windows Server.
+- The graphics card: NVENC and tone mapping. The GitHub machine has no graphics card.
+- Real TVs and phones.
+- Restart without login.
+- A real, messy disk.
+
+More about the test: [tests/e2e/README.md](../tests/e2e/README.md).
+
+So a green test is a good sign, but your PC is still the first of its kind. Run every script with `-WhatIf` first, and go step by step the first time.
 
 1. Copy the photos to a second disk. Check that `jellyfin.transcodeDir` is a new, empty folder on the SSD. Jellyfin deletes everything inside its transcode folder.
 2. Run `00-preflight.ps1`, then `01-install.ps1 -WhatIf`, in Windows PowerShell.
