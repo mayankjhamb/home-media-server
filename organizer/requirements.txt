@@ -1,2 +1,2 @@
-guessit>=3.8,<5
+guessit>=4.5.5,<5
 pytest>=8
