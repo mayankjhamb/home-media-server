@@ -1,82 +1,83 @@
 # The agent factory
 
 Work in this repository can be done by Claude agents, each with one role.
-A human (the owner) decides what starts and what is merged.
+They run in **your own Claude Code**, on your computer, only when you type a command.
+Nothing runs by itself on GitHub and no API key is stored in the repository.
 
 ```
- owner gives a goal
+ you type  /plan <goal>
         |
    [ planner ] ---------> issues with acceptance criteria
         |                        |
-        |            owner adds label  agent:ready
+        |            you type  /work <issue>
         |                        |
         |                 [ developer ] ---> branch agent/issue-N-... ---> pull request
         |                                                  |
+        |                              you type  /review <pull request>
         |                              +-------------------+------------------+
         |                              |                                      |
         |                        [ reviewer ]                       Windows end-to-end test
-        |                     reads the diff                                  |
+        |                     reads the diff                       (GitHub runs it by itself)
         |                              |                                   [ QA ]
         |                              |                     results + acceptance criteria
         |                              +-------------------+------------------+
         |                                                  |
-        +--------------------------------------> owner approves and merges
+        +---------------------------------------> you merge on GitHub
 ```
 
-## The roles
+## The commands
 
-| Role | Starts when | What it may do | Rules file | Workflow |
-|---|---|---|---|---|
-| Planner | The owner runs it with a goal | Read code, create and comment on issues | `.claude/agents/planner.md` | `agent-planner.yml` |
-| Developer | The owner adds `agent:ready` to an issue | Change code on its own branch, open one pull request | `.claude/agents/developer.md` | `agent-developer.yml` |
-| Reviewer | A pull request is opened or updated | Read the diff, comment | `.claude/agents/reviewer.md` | `agent-reviewer.yml` |
-| QA | The Windows test of a pull request finishes | Read results, comment | `.claude/agents/qa.md` | `agent-qa.yml` |
+Open Claude Code in the repository folder and type:
 
-All agents follow `CLAUDE.md`. No agent can approve, merge or push to `main`.
+| Command | Role | What happens |
+|---|---|---|
+| `/factory` | - | Shows the backlog, work in progress, pull requests and test results, and the next step |
+| `/plan <goal>` | Planner ("CTO") | Proposes issues, and creates them after you say yes |
+| `/work <issue>` or `/work ready` | Developer | One agent per issue, each in its own worktree, opens one pull request |
+| `/review <pull request>` or `/review open` | Reviewer and QA | Two fresh agents check the diff, the test results and the acceptance criteria, and comment on the pull request |
+
+The commands are in `.claude/commands/`. The roles are in `.claude/agents/`. All agents follow `CLAUDE.md`.
+No agent approves, merges or pushes to `main`.
 
 ## Set it up once
 
-1. **Install the Claude GitHub app** on this repository: <https://github.com/apps/claude>.
-   Without it, a pull request opened by the developer agent does not start the tests.
-2. **Add your Anthropic API key** as a repository secret named `ANTHROPIC_API_KEY`.
-   In a terminal, in the repository folder (it asks for the key and does not show it):
+1. Install [Claude Code](https://claude.com/claude-code) and sign in with your Claude account.
+2. Install the GitHub CLI and sign in: `gh auth login`.
+3. Clone the repository and open Claude Code in it:
    ```bash
-   gh secret set ANTHROPIC_API_KEY
+   gh repo clone mayankjhamb/home-media-server
    ```
-   Agent runs are billed to this key. Set a monthly spend limit in the Anthropic Console.
-3. **Project board** (optional): create a GitHub Project with the columns Backlog, Ready, In progress,
+4. **Project board** (optional): create a GitHub Project with the columns Backlog, Ready, In progress,
    In review, Done. In the project's **Workflows** turn on "Auto-add to project" for this repository,
    "Item closed -> Done" and "Pull request merged -> Done".
 
-## Use it
+## A normal round
 
-- **Plan**: Actions > "Agent - planner" > Run workflow, and type the goal. Or:
-  ```bash
-  gh workflow run agent-planner.yml -f goal="Make the organizer handle 4K remux file names"
-  ```
-- **Start work**: read the issue, fix it if needed, then add the label `agent:ready`.
-  Start a few issues at once only if they touch different files.
-- **Review**: wait for the reviewer's `REVIEW:` comment and the QA agent's `QA:` comment.
-  To ask for a change, comment on the pull request, then remove and add `agent:ready` on the issue
-  again, or fix it yourself.
-- **Merge**: approve and squash-merge. The issue closes itself.
+1. `/factory` to see where things stand.
+2. `/plan Make the organizer handle 4K remux file names` and say yes to the issues you want.
+3. Put the label `agent:ready` on the issues you want done, then `/work ready`. Or `/work 12` for one.
+4. Wait for the Windows test on GitHub (about ten minutes), then `/review open`.
+5. If the verdict is "changes needed", let Claude send it back to a developer agent, then `/review` again.
+6. Merge on GitHub (squash). The issue closes itself.
 
 ## Labels
 
 | Label | Meaning |
 |---|---|
-| `agent:ready` | The owner allows a developer agent to start. Only the owner's label starts it |
+| `agent:ready` | You allow a developer agent to take this issue at the next `/work ready` |
 | `agent:in-progress` | A developer agent is working |
 | `agent:blocked` | The agent stopped and asked a question in the issue |
 | `needs-human` | Needs a real PC, a graphics card, a TV, or a decision |
 | `type:*`, `area:*`, `priority:*` | Kind of work, part of the kit, urgency |
 
-## Safety
+## Good to know
 
-- The repository is public, so strangers can open issues and write comments. Their text never starts an
-  agent: only the owner's `agent:ready` label does. **Read an issue from a stranger before you label it.**
-- Pull requests from forks are not reviewed by agents and get no secrets.
-- Agents get a short list of allowed commands in each workflow. They cannot run the kit's scripts.
-- `main` is protected: pull request, green tests and the owner's approval are required.
+- The agents use your GitHub login, so issues, pull requests and comments appear under your name.
+  GitHub does not let you approve your own pull request. As the owner you can still merge it: the
+  merge button offers to bypass the approval rule. The seven test checks stay required.
+- The repository is public, so strangers can open issues. **Read an issue from a stranger before you
+  give it to an agent**: its text could try to trick the agent.
+- Claude Code asks before it runs commands, unless you allowed them. Never let an agent run
+  `scripts/*.ps1` or `tests/e2e/Run-E2E.ps1` on your own computer.
 - An agent can be wrong. The tests on GitHub have no graphics card, no TV and no real media disk, so
   anything in those areas still needs your own test on the PC.

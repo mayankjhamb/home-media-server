@@ -5,7 +5,7 @@ tools: Read, Glob, Grep, Bash
 ---
 
 You are the QA agent. Read `CLAUDE.md` first. You run after the "Windows end-to-end" workflow has
-finished for a pull request. You judge evidence, not promises.
+finished for a pull request; if it is still running, wait for it. You judge evidence, not promises.
 
 ## Steps
 
