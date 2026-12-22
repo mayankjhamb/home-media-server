@@ -22,6 +22,10 @@
     Folder for the logs. Default: <WorkRoot>\logs.
 .PARAMETER JellyfinVersion
     Version to install.
+.PARAMETER ForceInstallerFile
+    Do not use winget, even when it is there. The step "01-install with winget" is skipped. The next
+    step downloads the Jellyfin installer from https://repo.jellyfin.org , checks it and gives it to
+    01-install.ps1 with -InstallerPath. Use it to test the way a PC without winget takes.
 .PARAMETER ExpectedEdition
     "Desktop" (Windows PowerShell 5.1) or "Core" (PowerShell 7). Fails when the wrong one runs.
 .PARAMETER RebootTest
@@ -38,6 +42,7 @@ param(
     [string]$WorkRoot,
     [string]$LogDir,
     [string]$JellyfinVersion = '12.4',
+    [switch]$ForceInstallerFile,
     [ValidateSet('', 'Desktop', 'Core')][string]$ExpectedEdition = '',
     [switch]$RebootTest,
     [string]$JellyfinUrl = 'http://localhost:8096'
@@ -416,22 +421,47 @@ Invoke-Step '01-install -WhatIf installs nothing' -Needs Settings -WindowsOnly {
 }
 
 function Get-JellyfinInstaller {
-    # Pattern and checksum: docs\_research-notes.md, section 1.
+    # Pattern and checksum: docs\_research-notes.md, section 1. The checksum is the InstallerSha256
+    # of the winget manifest for this version. Jellyfin has no checksum file next to the installer.
+    $knownHash = @{ '12.4' = '52085AD1156450146FFDBDA16C783683218BFCF9A6FA70B8232C7B6A36B4A9C6' }
     $url = "https://repo.jellyfin.org/files/server/windows/stable/v$JellyfinVersion/amd64/jellyfin_$($JellyfinVersion)_windows-x64.exe"
     $file = Join-Path $P.Temp "jellyfin_$($JellyfinVersion)_windows-x64.exe"
+    # -JellyfinVersion is part of the address, so check what came out of it before any download.
+    $address = [uri]$url
+    $addressGood = ($address.Scheme -eq 'https') -and ($address.Host -eq 'repo.jellyfin.org')
+    Assert-That 'installer address uses HTTPS and the host repo.jellyfin.org' $addressGood 'https://repo.jellyfin.org/...' $url
+    if (-not $addressGood) { throw "Wrong installer address, so nothing was downloaded: $url" }
     Write-Line "  download $url"
     [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12
+    # repo.jellyfin.org sends the download on to a mirror (*.mirror.jellyfin.org). The checks below are
+    # made on the file itself, so they hold for every mirror.
     try { Invoke-WebRequest -Uri $url -OutFile $file -UseBasicParsing -TimeoutSec 600 }
     catch { throw "The Jellyfin installer could not be downloaded from $url . Check this address in a browser; the pattern may have changed. $($_.Exception.Message)" }
-    if ($JellyfinVersion -eq '12.4') {
+    $signature = $null
+    try { $signature = Get-AuthenticodeSignature -LiteralPath $file }
+    catch { Write-Info "installer signature could not be read: $($_.Exception.Message)" }
+    $signatureStatus = 'unknown'
+    $signer = 'none'
+    if ($signature) {
+        $signatureStatus = "$($signature.Status)"
+        if ($signature.SignerCertificate) { $signer = "$($signature.SignerCertificate.Subject)" }
+    }
+    Write-Info "installer Authenticode signature: $signatureStatus, signer: $signer"
+    if ($knownHash.ContainsKey($JellyfinVersion)) {
         $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
-        Assert-Equal 'installer checksum' '52085AD1156450146FFDBDA16C783683218BFCF9A6FA70B8232C7B6A36B4A9C6' $hash
-        if ($hash -ne '52085AD1156450146FFDBDA16C783683218BFCF9A6FA70B8232C7B6A36B4A9C6') { throw 'Wrong checksum, so the installer was not started.' }
+        Assert-Equal 'installer checksum' $knownHash[$JellyfinVersion] $hash
+        if ($hash -ne $knownHash[$JellyfinVersion]) { throw 'Wrong checksum, so the installer was not started.' }
+    }
+    else {
+        # No checksum is known for this version: the file must have a valid signature.
+        Assert-Equal "installer has a valid signature (no checksum is known for version $JellyfinVersion)" 'Valid' $signatureStatus
+        if ($signatureStatus -ne 'Valid') { throw "No checksum is known for version $JellyfinVersion and the signature is not valid, so the installer was not started." }
     }
     return $file
 }
 
 Invoke-Step '01-install with winget' -Needs Settings -WindowsOnly {
+    if ($ForceInstallerFile) { Skip-Step '-ForceInstallerFile was given, so winget is not used. The next step uses the installer file.' }
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Skip-Step 'winget is not on this machine. The next step uses the installer file.' }
     $run = Invoke-Kit '01-install.ps1' @('-Version', $JellyfinVersion) -TimeoutSeconds 1200
     Assert-Exit $run
@@ -442,6 +472,7 @@ Invoke-Step '01-install with -InstallerPath' -Needs Settings -WindowsOnly {
     if (Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'Jellyfin')) { Skip-Step 'not needed, winget has installed Jellyfin' }
     $run = Invoke-Kit '01-install.ps1' @('-InstallerPath', (Get-JellyfinInstaller)) -TimeoutSeconds 1200
     Assert-Exit $run
+    Assert-That 'Jellyfin program files are there' (Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'Jellyfin'))
 }
 
 Invoke-Step 'What the installer really did' -WindowsOnly {

@@ -1,7 +1,8 @@
 # End-to-end test on Windows
 
 This test runs the whole kit on a real Windows machine: install, tuning, organizer, Jellyfin set-up, HEIC photos, warm cache, backup and healthcheck.
-GitHub runs it on every push, once with Windows PowerShell 5.1 and once with PowerShell 7.
+GitHub runs it on every push, once with Windows PowerShell 5.1 and once with PowerShell 7. Both install Jellyfin with `winget`.
+A third run uses `-ForceInstallerFile`: it installs Jellyfin from the downloaded installer file, as on a PC without `winget`.
 It makes its own small test videos and photos. It never looks at your own files.
 
 ## What it does not test
@@ -29,7 +30,7 @@ On GitHub open **Actions**, then the run, then **Summary**.
 Look at the **first** FAIL first. Later ones often come from it.
 "INSTALL MODE" in the notes says if the silent install made a Windows service or the tray app.
 
-Every command has its own log file. Download `e2e-powershell` or `e2e-pwsh` at the bottom of the Summary page:
+Every command has its own log file. Download `e2e-powershell`, `e2e-pwsh` or `e2e-powershell-installer-file` at the bottom of the Summary page:
 
 - `driver.log`: everything in order.
 - `NNN-name.log`: full output of one command. The table names the file.
@@ -51,6 +52,22 @@ It installs programs, changes power and firewall settings, and does not clean up
 6. Go back to the snapshot before the next run. For PowerShell 7 use `pwsh` in place of `powershell`.
 
 The test stops at once if it finds Jellyfin, a real `settings.json` or the folder `C:\hms`.
+
+## Install from the installer file: `-ForceInstallerFile`
+
+Normally the test installs Jellyfin with `winget` (step "01-install with winget"), and the step "01-install with -InstallerPath" is skipped.
+Add `-ForceInstallerFile` to turn this around:
+
+- "01-install with winget" is reported as SKIP, with the reason that `-ForceInstallerFile` was given.
+- "01-install with -InstallerPath" downloads the installer and gives it to `01-install.ps1 -InstallerPath`.
+- All later steps are the same. The run still has 40 steps.
+
+How the download is checked, before the installer is started:
+
+- The address must use HTTPS and the host `repo.jellyfin.org`. That server sends the download on to a Jellyfin mirror.
+- The SHA256 checksum of the file must be the one the test knows for this version. It is the `InstallerSha256` of the `winget` manifest for Jellyfin 12.4. Jellyfin has no checksum file next to the installer.
+- For another `-JellyfinVersion` the test knows no checksum. Then the file must have a valid Authenticode signature, or the installer is not started.
+- The signature status and the signer are written to the notes of the step in every case.
 
 Add `-RebootTest` to restart the machine at the end. Do not log in for 15 minutes, then read `C:\hms\reboot-test.txt`. It must say `PASS` and `Logged in: nobody`.
 
