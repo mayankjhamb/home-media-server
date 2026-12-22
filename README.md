@@ -113,6 +113,7 @@ Jellyfin's photo view is basic (folders and slideshow); Immich can be added late
 ## Contributing and security
 
 - How to help: [CONTRIBUTING.md](CONTRIBUTING.md)
+- How the Claude agents plan, build and check changes: [docs/agent-factory.md](docs/agent-factory.md)
 - Report a security problem privately: [SECURITY.md](SECURITY.md)
 - Behaviour in this project: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
