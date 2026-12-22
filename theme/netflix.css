@@ -1,0 +1,500 @@
+/*
+ * Home cinema "streaming app" theme for Jellyfin 12.4 (web client).
+ * Written from scratch for this kit. No code copied from other themes.
+ * No @import, no remote fonts or images: it works on an offline home network.
+ * Works with both the Modern layout (desktop, iPhone, iPad) and the Legacy
+ * layout (TV, e.g. the LG webOS app).
+ *
+ * Selectors marked "fragile" use Jellyfin internals that may be renamed in
+ * a future version. If something looks wrong after an update, look there.
+ *
+ * Old TV browsers drop a whole rule when they meet a selector they do not
+ * know. So newer selectors (:focus-visible) are always in their own rule.
+ */
+
+/* ===================================================================
+   1. SETTINGS - change these
+   =================================================================== */
+:root {
+  --nf-accent: #e50914;          /* red accent */
+  --nf-accent-rgb: 229 9 20;     /* the same colour as "R G B" numbers */
+  --nf-bg: #141414;              /* page background */
+  --nf-bg-rgb: 20 20 20;         /* the same colour as "R G B" numbers */
+  --nf-surface: #1f1f1f;         /* menus, dialogs */
+  --nf-radius: 8px;              /* poster card corners */
+  --nf-zoom: 1.05;               /* card zoom on mouse hover */
+  --nf-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+             "Helvetica Neue", Arial, "Noto Sans", "Noto Sans JP",
+             "Noto Sans KR", "Noto Sans SC", sans-serif;
+}
+
+/* ===================================================================
+   2. COLOURS - Jellyfin 12 reads these variables in both layouts
+   =================================================================== */
+:root,
+:root[data-theme] {
+  color-scheme: dark;
+  --jf-palette-primary-main: var(--nf-accent);
+  --jf-palette-primary-dark: var(--nf-accent);
+  --jf-palette-primary-light: var(--nf-accent);
+  --jf-palette-primary-mainChannel: var(--nf-accent-rgb);
+  --jf-palette-primary-contrastText: #fff;
+  --jf-palette-secondary-main: var(--nf-accent);
+  --jf-palette-secondary-contrastText: #fff;
+  --jf-palette-background-default: var(--nf-bg);
+  --jf-palette-background-defaultChannel: var(--nf-bg-rgb);
+  --jf-palette-background-paper: var(--nf-surface);
+  --jf-palette-background-paperChannel: 31 31 31;
+  --jf-palette-AppBar-defaultBg: var(--nf-bg);
+  --jf-palette-AppBar-transparentBg: transparent;
+  --jf-palette-text-primary: #fff;
+  --jf-palette-text-secondary: rgba(255, 255, 255, .72);
+}
+
+/* ===================================================================
+   3. BASE AND TYPOGRAPHY
+   =================================================================== */
+html,
+.backgroundContainer {
+  background-color: var(--nf-bg);
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea,
+h1, h2, h3,
+.MuiTypography-root,
+.MuiButtonBase-root {
+  font-family: var(--nf-font);
+}
+
+.sectionTitle,
+.pageTitle,
+.itemName,
+.sectionTitle a {
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.sectionTitle {
+  color: #fff;
+}
+
+/* ===================================================================
+   4. HEADER - see-through at the top, solid after scrolling
+   =================================================================== */
+
+/* Modern layout. MUI swaps "colorTransparent" for "colorDefault" on scroll.
+   Fragile: these are class names of the MUI component library. */
+header.MuiAppBar-root {
+  transition: background-color .3s;
+}
+
+header.MuiAppBar-colorTransparent {
+  background-color: transparent;
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, .75), rgba(0, 0, 0, 0));
+}
+
+header.MuiAppBar-colorDefault {
+  background-color: var(--nf-bg);
+  background-image: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+}
+
+/* Current page in the Modern top bar: white and bold with a red line */
+header.MuiAppBar-root .MuiButton-textPrimary {
+  color: #fff;
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--nf-accent);
+  border-radius: 0;
+}
+
+header.MuiAppBar-root .MuiAvatar-root {
+  background-color: var(--nf-accent);
+  color: #fff;
+  border-radius: 6px;
+}
+
+/* Legacy layout (and login, video and settings pages) */
+.skinHeader-withBackground {
+  background-color: var(--nf-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.skinHeader.semiTransparent {
+  background-color: transparent;
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, .75), rgba(0, 0, 0, 0));
+}
+
+.emby-tab-button {
+  color: rgba(255, 255, 255, .65);
+  font-weight: 600;
+}
+
+.emby-tab-button.emby-tab-button-active {
+  color: #fff;
+  box-shadow: inset 0 -3px 0 var(--nf-accent);
+}
+
+.emby-tab-button:hover {
+  color: #fff;
+}
+
+.emby-tab-button.show-focus:focus {
+  color: #fff;
+  background: var(--nf-accent);
+  border-radius: 6px;
+}
+
+/* ===================================================================
+   5. POSTER CARDS
+   =================================================================== */
+.cardScalable,
+.cardImageContainer,
+.cardContent,
+.cardPadder,
+.cardOverlayContainer,
+.blurhash-canvas,
+.visualCardBox {
+  border-radius: var(--nf-radius);
+}
+
+/* clips the picture and the progress bar to the rounded corners */
+.cardScalable,
+.visualCardBox {
+  overflow: hidden;
+}
+
+.visualCardBox {
+  background-color: var(--nf-surface);
+}
+
+.cardText-first {
+  font-weight: 600;
+  color: #fff;
+}
+
+.cardText-secondary {
+  color: rgba(255, 255, 255, .55);
+}
+
+/* Zoom only for a real mouse, so touch screens do not get "stuck" hover */
+@media (hover: hover) and (pointer: fine) {
+  .card-hoverable .cardScalable {
+    transition: transform .2s ease-out, box-shadow .2s ease-out;
+  }
+
+  .card-hoverable:hover .cardScalable {
+    transform: scale(var(--nf-zoom));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .7);
+  }
+}
+
+/* ===================================================================
+   6. FOCUS - must stay very visible for TV remotes and keyboards
+   =================================================================== */
+
+/* TV layout: the focused card gets a thick white ring */
+.card.show-focus:focus .cardScalable,
+.card.show-focus:focus .visualCardBox {
+  box-shadow: 0 0 0 .22em #fff, 0 .6em 1.6em rgba(0, 0, 0, .8);
+}
+
+/* TV cards without zoom animation use a border: make it white too */
+.card.show-focus:focus .cardBox.visualCardBox,
+.card.show-focus:not(.show-animation):focus .cardBox:not(.visualCardBox) .cardScalable {
+  border-color: #fff !important;
+  border-radius: calc(var(--nf-radius) + .4em) !important;
+}
+
+.card.show-focus:focus .cardText-first {
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Keyboard users on desktop / iPad */
+.card:focus-visible .cardScalable {
+  box-shadow: 0 0 0 3px #fff;
+}
+
+/* the focused link or button is often inside the card: ring the whole poster */
+.cardScalable:has(:focus-visible) {
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.cardScalable .cardImageContainer:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+
+a:focus-visible,
+button.emby-button:focus-visible,
+button.paper-icon-button-light:focus-visible,
+.MuiButtonBase-root.Mui-focusVisible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+/* cards handle their own ring (above) */
+button.card:focus-visible {
+  outline: none;
+}
+
+/* TV: white ring on the focused player slider knob */
+.mdl-slider.show-focus:focus::-webkit-slider-thumb {
+  box-shadow: 0 0 0 .25em #fff;
+}
+
+/* TV: focused icon buttons get a red background and a white ring */
+.paper-icon-button-light.show-focus:focus,
+.detailButton.show-focus:focus,
+.raised.show-focus:focus {
+  color: #fff;
+  background: var(--nf-accent);
+  box-shadow: 0 0 0 .15em #fff;
+}
+
+.emby-input:focus,
+.emby-textarea:focus,
+.emby-select-withcolor:focus {
+  border-color: #fff !important;
+  box-shadow: 0 0 0 1px #fff;
+}
+
+/* ===================================================================
+   7. PROGRESS BARS, BADGES, SPINNER, OTHER ACCENTS
+   =================================================================== */
+.itemProgressBar {
+  height: 4px;
+  background: rgba(255, 255, 255, .3);
+}
+
+.itemProgressBarForeground {
+  background-color: var(--nf-accent);
+}
+
+/* Modern layout library grids use a Material progress bar instead (fragile) */
+.itemLinearProgress.MuiLinearProgress-root {
+  height: 4px;
+  left: 6px;
+  right: 6px;
+  width: auto;
+  bottom: 4px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, .3);
+}
+
+.itemLinearProgress .MuiLinearProgress-bar {
+  background-color: var(--nf-accent);
+}
+
+/* pictures that are missing (cast photos etc.): quiet greys, not blue */
+.defaultCardBackground1 { background-color: #2b2b2b; }
+.defaultCardBackground2 { background-color: #333; }
+.defaultCardBackground3 { background-color: #262626; }
+.defaultCardBackground4 { background-color: #303030; }
+.defaultCardBackground5 { background-color: #383838; }
+.cardPadder .cardImageIcon,
+.defaultCardBackground .cardImageIcon {
+  color: #777;
+}
+
+/* keep the bar off the rounded corners */
+.innerCardFooter .itemProgressBar {
+  margin: 0 6px 4px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.innerCardFooter {
+  background: transparent;
+}
+
+.playedIndicator,
+.countIndicator {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .6);
+}
+
+.mdl-spinner__layer {
+  border-color: var(--nf-accent);
+}
+
+/* Jellyfin hard-codes its blue in these places: player sliders, switches,
+   list icons. Recolour them one by one. (Fragile.) */
+.mdl-slider { color: var(--nf-accent); }
+.mdl-slider-background-lower,
+.sliderMarker.watched,
+.playbackProgress > div,
+.iconOsdProgressInner,
+.listItemIcon:not(.listItemIcon-transparent) {
+  background-color: var(--nf-accent);
+}
+/* each browser needs its own rule for the slider knob */
+.mdl-slider::-webkit-slider-thumb { background: var(--nf-accent); }
+.mdl-slider::-moz-range-thumb { background: var(--nf-accent); }
+.mdl-radio__focus-circle { background: var(--nf-accent); }
+.button-accent-flat { color: var(--nf-accent) !important; }
+.mdl-switch__input:checked + .mdl-switch__label + .mdl-switch__trackContainer > .mdl-switch__thumb {
+  background: var(--nf-accent);
+}
+.mdl-switch__input:checked + .mdl-switch__label + .mdl-switch__trackContainer > .mdl-switch__track {
+  background: rgba(229, 9, 20, .5);
+  background: rgb(var(--nf-accent-rgb) / .5);
+}
+
+/* ===================================================================
+   8. BUTTONS AND FORMS
+   =================================================================== */
+.raised,
+.emby-input,
+.emby-select-withcolor,
+.emby-textarea {
+  border-radius: 4px;
+}
+
+.button-submit {
+  font-weight: 700;
+}
+
+/* Text-style links: a lighter red is easier to read on black */
+.button-link {
+  color: #ff5961;
+}
+
+/* ===================================================================
+   9. ITEM DETAIL PAGE - big backdrop with a dark fade
+   =================================================================== */
+.itemBackdrop:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  background: linear-gradient(0deg, var(--nf-bg) 0%, rgba(0, 0, 0, .45) 40%, rgba(0, 0, 0, 0) 75%);
+  pointer-events: none;
+}
+
+.layout-desktop .itemBackdrop {
+  height: 52vh;
+}
+
+.layout-mobile .itemBackdrop {
+  height: 42vh;
+}
+
+.detailRibbon {
+  background: transparent;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .8);
+}
+
+.itemName {
+  color: #fff;
+  font-weight: 800;
+}
+
+.parentName,
+.itemName a,
+.parentName a {
+  color: #fff;
+}
+
+/* The main Play button is white, like a streaming app */
+.mainDetailButtons .btnPlay:not(:focus) {
+  background: #fff;
+  color: #000;
+  border-radius: 4px;
+  text-shadow: none;
+  padding-left: 1.6em;
+  padding-right: 1.6em;
+}
+
+.mainDetailButtons .btnPlay:hover:not(:focus) {
+  background: rgba(255, 255, 255, .8);
+  color: #000;
+}
+
+.mainDetailButtons .btnPlay {
+  margin-right: .6em;
+}
+
+/*
+ * With "Backdrops" switched on (Settings > Display) the picture is drawn
+ * full screen behind the page. This is how the TV layout gets its backdrop.
+ * "Backdrops" is a setting of each device, not of the server.
+ */
+.backgroundContainer.withBackdrop {
+  opacity: 1;
+  background-color: transparent;
+  background-image:
+    linear-gradient(0deg, var(--nf-bg) 3%, rgba(20, 20, 20, 0) 65%),
+    linear-gradient(90deg, rgba(20, 20, 20, .92) 25%, rgba(20, 20, 20, .35) 100%);
+}
+
+/* ===================================================================
+   10. LOGIN PAGE
+   =================================================================== */
+#loginPage {
+  background: radial-gradient(ellipse at 50% 0%, rgba(229, 9, 20, .28), rgba(0, 0, 0, 0) 60%);
+  background: radial-gradient(ellipse at 50% 0%, rgb(var(--nf-accent-rgb) / .28), rgba(0, 0, 0, 0) 60%);
+}
+
+#loginPage .manualLoginForm,
+#loginPage .visualLoginForm,
+#loginPage .readOnlyContent {
+  max-width: 28em;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+  padding-left: 2em;
+  padding-right: 2em;
+}
+
+/* dark panel behind the sign-in form (or the user pictures) */
+#loginPage .manualLoginForm,
+#loginPage .visualLoginForm {
+  padding-top: 1.5em;
+  padding-bottom: 1.5em;
+  background: rgba(0, 0, 0, .7);
+  border-radius: 10px;
+}
+
+#loginPage .visualLoginForm {
+  max-width: 48em;
+}
+
+#loginPage h1 {
+  font-weight: 800;
+  color: #fff;
+}
+
+/* ===================================================================
+   11. VIDEO PLAYER, DIALOGS, MENUS
+   =================================================================== */
+.videoOsdBottom {
+  background: linear-gradient(0deg, rgba(0, 0, 0, .92), rgba(0, 0, 0, 0));
+}
+
+.dialog,
+.MuiMenu-paper {
+  border-radius: var(--nf-radius);
+}
+
+.dialog.dialog-fullscreen {
+  border-radius: 0;
+}
+
+/* Modern layout side menu and pop-up menus: flat and dark */
+.MuiDrawer-paper {
+  background-color: var(--nf-bg);
+  background-image: none;
+}
+
+.MuiMenu-paper {
+  background-color: var(--nf-surface);
+  background-image: none;
+}

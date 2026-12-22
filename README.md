@@ -1,0 +1,108 @@
+# Home media server setup kit
+
+Scripts and guides that turn a spare Windows 11 PC into a Jellyfin 12.4 media server for your home Wi-Fi.
+Jellyfin is a free server program which shows your movies, shows and photos on TVs and phones.
+It works only inside your home network. Nothing is opened to the internet.
+
+## Tested and not tested
+
+**Nothing in this kit has been run on real Windows yet.**
+
+- Scripts: syntax checked on PowerShell 7 and logic tested with fake (stub) Windows commands.
+- The scripts which talk to Jellyfin: tested against a real Jellyfin 12.4.0 server on Linux.
+- Organizer: 129 tests pass on Linux.
+
+So run every script with `-WhatIf` first. It shows what would change, without changing it.
+If something fails, keep the full output.
+
+## How it fits together
+
+```
+            Windows PC (wired to router if possible)
+ +------------------------------------------------------+
+ | Jellyfin Server :8096                                |
+ |  +- jellyfin-ffmpeg + NVENC (RTX 5060 Ti)            |
+ |  +- DLNA plugin   -> TV "Media Server" list          |
+ |  +- Netflix-like theme (custom CSS)                  |
+ |  +- data / cache / transcode  -> internal SSD        |
+ | HDD (media, read mostly)                             |
+ |  Movies\  Shows\  Home Videos\  Photos\              |
+ +------------------------------------------------------+
+     |                    |                     |
+ LG TV               Android TV           iPhone / iPad
+ Jellyfin app        Jellyfin app         Safari -> Add to Home Screen
+ (DLNA fallback)     (DLNA fallback)
+```
+
+## What you need
+
+- Windows 11 PC, 16 GB RAM, NVIDIA card (here RTX 5060 Ti), latest NVIDIA driver.
+- Windows on an SSD with at least 30 GB free. The media can stay on the hard disk (NTFS is best).
+- A router. A network cable from PC to router is better than Wi-Fi.
+- Internet on the PC.
+- A second disk for a copy of your media. Strongly recommended: **the kit does not back up media files.**
+
+## Quick start
+
+Read the [install guide](docs/01-install-guide.md) once before you run these.
+Keep the kit on the SSD (say `C:\home-media-server`), not on the media disk.
+Open PowerShell with "Run as administrator" and `cd` to the kit folder.
+Scripts need `-ExecutionPolicy Bypass` because Windows blocks downloaded scripts by default.
+For each script, first run the same command with `-WhatIf` added.
+
+1. Make your settings file and edit the paths.
+   ```powershell
+   Copy-Item .\config\settings.example.json .\config\settings.json
+   notepad .\config\settings.json
+   ```
+2. Check the PC.
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\00-preflight.ps1
+   ```
+3. Install Jellyfin, Python and ImageMagick.
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\01-install.ps1 -Version 12.4 -InstallPython -InstallImageMagick
+   ```
+4. Stop the PC and disk from sleeping, and open the firewall for your home network.
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\02-windows-tuning.ps1 -SetNetworkPrivate
+   ```
+5. Sort films and shows. Open a **new** Administrator PowerShell, so that Python is found.
+   ```powershell
+   cd C:\home-media-server\organizer
+   python -m pip install -r requirements.txt
+   python organize.py scan
+   ```
+   Read the HTML report. Then use the plan file name which `scan` printed:
+   ```powershell
+   python organize.py apply "D:\_OrganizerJournal\plan-YYYYMMDD-HHMMSS.json" --dry-run
+   python organize.py apply "D:\_OrganizerJournal\plan-YYYYMMDD-HHMMSS.json"
+   cd ..
+   ```
+   For the first real run, [try one small folder](docs/01-install-guide.md#5-sort-the-disk).
+6. Open `http://localhost:8096` in a browser. You should see the setup wizard. Close it; the next step completes it.
+7. Configure Jellyfin. It asks for a new admin password.
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\03-configure-jellyfin.ps1 -AdminUser admin -RestartServer
+   ```
+8. When the library scan is done: make JPG copies of iPhone HEIC photos, preload posters, register the daily preload and weekly backup tasks, and check everything.
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\07-convert-heic.ps1
+   powershell -ExecutionPolicy Bypass -File .\scripts\04-warm-cache.ps1 -Deep
+   powershell -ExecutionPolicy Bypass -File .\scripts\04-warm-cache.ps1 -Register
+   powershell -ExecutionPolicy Bypass -File .\scripts\05-backup.ps1 -Register -StopServer
+   powershell -ExecutionPolicy Bypass -File .\scripts\06-healthcheck.ps1
+   ```
+
+## Folders
+
+`scripts\` numbered PowerShell scripts. `config\` your settings, [naming rules](config/naming-rules.md), [transcoding values](config/encoding.reference.md). `organizer\` sorts films and shows ([guide](organizer/README.md)). `theme\` Netflix-like look ([guide](theme/README.md)). `docs\` the guides.
+
+## Guides
+
+1. [Install guide](docs/01-install-guide.md)
+2. [Set up TVs, iPhone and iPad](docs/02-client-setup.md)
+3. [Performance tuning](docs/03-performance-tuning.md)
+4. [Troubleshooting](docs/04-troubleshooting.md)
+
+Jellyfin's photo view is basic (folders and slideshow); Immich can be added later if you want a timeline view.

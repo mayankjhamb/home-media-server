@@ -1,0 +1,5 @@
+config/settings.json
+config/settings.test.json
+scripts/.state/
+__pycache__/
+.pytest_cache/

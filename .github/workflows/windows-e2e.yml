@@ -1,0 +1,87 @@
+# Runs the kit on real Windows. What it covers and how to read it: tests/e2e/README.md
+name: Windows end-to-end
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  organizer-tests:
+    name: organizer tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r organizer/requirements.txt
+      # The plugin sets the "created" time of test files on Windows, see the text in the file.
+      # The default temp folder is on C: (NTFS). The D: disk of the runner may be ReFS.
+      - run: python -m pytest -p windows_file_times organizer/tests
+        env:
+          PYTHONPATH: tests
+
+  lint:
+    name: script check (parser 5.1 and 7, PSScriptAnalyzer)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Parser of Windows PowerShell 5.1
+        shell: powershell
+        run: .\tests\e2e\Test-Scripts.ps1
+      - name: Parser of PowerShell 7, and PSScriptAnalyzer
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: .\tests\e2e\Test-Scripts.ps1 -Analyze
+
+  e2e:
+    name: whole kit (${{ matrix.shell }})
+    # In December 2026 "windows-latest" is Windows Server 2025 (build 26100) with Visual Studio 2026.
+    # It is a server, not Windows 11, and has no NVIDIA card. winget is not in its published software
+    # list, so it may or may not be there: the test uses it when it is, else the Jellyfin installer file.
+    # ImageMagick is already installed on it.
+    runs-on: windows-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shell: powershell
+            edition: Desktop
+          - shell: pwsh
+            edition: Core
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      # C:\hms and not the runner's temp folder: that one is on D:, which may be ReFS. A home PC has NTFS.
+      - name: Run the kit
+        run: .\tests\e2e\Run-E2E.ps1 -WorkRoot C:\hms -LogDir "$env:GITHUB_WORKSPACE\e2e-logs" -ExpectedEdition ${{ matrix.edition }}
+      # The driver copies the Jellyfin log, the organizer reports and journals and scripts\.state into
+      # this folder. (One upload cannot take files from two drives.)
+      - name: Upload logs and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-${{ matrix.shell }}
+          path: e2e-logs/
+          if-no-files-found: warn

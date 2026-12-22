@@ -1,0 +1,33 @@
+{
+  "_help": "Copy this file to settings.json and change the paths. Use double backslashes in Windows paths.",
+
+  "media": {
+    "scanRoots": ["D:\\"],
+    "moviesDir": "D:\\Movies",
+    "showsDir": "D:\\Shows",
+    "homeMediaDirs": ["D:\\Home Videos", "D:\\Photos"],
+    "reviewDir": "D:\\_Review",
+    "journalDir": "D:\\_OrganizerJournal"
+  },
+
+  "jellyfin": {
+    "url": "http://localhost:8096",
+    "serverName": "Home Media",
+    "apiKey": "",
+    "dataDir": "C:\\JellyfinData",
+    "cacheDir": "C:\\JellyfinData\\cache",
+    "transcodeDir": "C:\\JellyfinData\\transcodes",
+    "libraryNames": {
+      "movies": "Movies",
+      "shows": "Shows",
+      "homeMedia": "Home Videos & Photos"
+    },
+    "metadataLanguage": "en",
+    "metadataCountry": "IN"
+  },
+
+  "backup": {
+    "targetDir": "C:\\JellyfinBackup",
+    "keepLast": 4
+  }
+}
